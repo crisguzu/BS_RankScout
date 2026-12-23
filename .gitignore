@@ -1,0 +1,14 @@
+ranked-local/
+Ranked.md
+Ranked-Review.md
+ranked-*.csv
+*.tmp
+*.log
+*.pem
+*.key
+.env*
+*.secret
+*.token
+.DS_Store
+__pycache__/
+node_modules/

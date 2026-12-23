@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Brawl Stars · Five-game practice</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101823;color:#f5f8ff;font:16px/1.48 system-ui,sans-serif}
+main{max-width:640px;margin:auto;padding:28px 16px 42px}
+h1,h2,p{margin:0 0 12px}h1{font-size:clamp(28px,7vw,40px);letter-spacing:-1.4px;line-height:1.1}h2{font-size:21px;line-height:1.26}
+.cap{color:#81e5d4;font-size:12px;font-weight:800;letter-spacing:1.6px;text-transform:uppercase}
+.hint,footer{color:#b2c1d6;font-size:14px}
+section{padding:18px;background:#1b293a;border:1px solid #35475c;border-radius:16px;margin:16px 0}
+label,summary{display:block;font-weight:650;margin-bottom:6px}
+input,select,textarea,button{font:inherit;color:inherit;border:1px solid #50647a;background:#121e2d;padding:10px;border-radius:9px;width:100%;min-height:44px}
+textarea{resize:vertical;display:block}
+select{margin-bottom:14px}button,summary,select{cursor:pointer}button{font-weight:650}
+summary{display:list-item;color:#ffda7b}
+details p{margin:10px 0 0;color:#dce9f7}
+.row{display:grid;grid-template-columns:22px 1fr 1fr 1.35fr;align-items:center;gap:7px;margin:8px 0}
+.row button{padding:8px 3px;font-size:15px}
+button[aria-pressed=true],#copy{background:#81e5d4;color:#10212b;border-color:transparent}
+button[data-choice="Missed"][aria-pressed=true]{background:#ffbc95}
+button[data-choice="No chance"][aria-pressed=true]{background:#cfdbed}
+.bar{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.bar>*{margin:0}#score{white-space:nowrap;font-weight:700;color:#81e5d4}
+#question{margin-top:14px;font-weight:650}#tip{margin-top:16px}
+.buttons{display:grid;grid-template-columns:1.8fr 1fr;gap:10px;margin:12px 0}
+footer a{color:inherit}a{color:#81e5d4} :focus-visible{outline:3px solid #ffda7b;outline-offset:2px}
+@media(max-width:385px){main{padding:22px 10px}section{padding:12px}.row{gap:4px;grid-template-columns:16px 1fr 1fr 1.4fr}.row button{font-size:14px}}
+</style>
+<main>
+<p class="cap">Brawl Stars &nbsp; / &nbsp; Practice</p>
+<h1>One habit in five games</h1>
+<p class="hint">Pick a familiar Brawler and stick to one mode. Score the first time the situation comes up in each game, even in a win.</p>
+<section>
+<label for="drill">What do you want to practice?</label>
+<select id="drill"></select>
+<h2 id="cue"></h2>
+<p id="action"></p>
+<details id="example"><summary id="scenario"></summary><p id="answer"></p></details>
+</section>
+<section>
+<div class="bar"><h2>Match log</h2><span id="score" aria-live="polite"></span></div>
+<p id="question"></p>
+<div id="rounds"></div>
+<p class="hint">Choose “No chance” if the situation never happened. Tap again to undo a choice.</p>
+<p id="tip" aria-live="polite"></p>
+<label for="context">Brawler, mode and map</label>
+<input id="context" placeholder="e.g. Jessie, Gem Grab, Hard Rock Mine" maxlength="100">
+<label for="note" style="margin-top:14px">One moment to review</label>
+<textarea id="note" rows="2" placeholder="What did you see? What did you try? Add the clip time if you have it." maxlength="500"></textarea>
+</section>
+<h2>Bring this back for coaching</h2>
+<textarea id="report" readonly rows="5" aria-label="Practice summary"></textarea>
+<div class="buttons"><button id="copy">Copy summary</button><button id="reset">New set</button></div>
+<p class="hint" id="status" role="status"></p>
+<footer>Practice ideas adapted from <a href="https://powerleagueprodigy.com/blog/how-to-get-better-at-ranked-in-brawl-stars">PL Prodigy’s replay guide</a> and <a href="https://esportsguides.co.uk/2026/01/19/brawl-stars-positioning/">Esports Guides on lanes</a>. Check <a href="https://support.supercell.com/brawl-stars/en/articles/game-modes-14.html">Supercell’s mode rules</a> or <a href="https://support.supercell.com/brawl-stars/en/articles/battle-log-replays-2.html">replay instructions</a>. This independent worksheet works offline. Links require internet access.</footer>
+</main>
+<script>
+const drills=[
+  {
+    name:"3v3 · Stop chasing",
+    cue:"They retreat. Look toward the objective.",
+    action:"When you force your opponent back, pause at cover. If chasing would take you away from the objective, hold your side and aim across the map to help a teammate.",
+    scenario:"You win the left side in Gem Grab. Their empty-handed player runs behind a wall. Your teammate is fighting for the tenth gem. Where do you aim?",
+    answer:"Aim toward the mine from the left. Your teammate now has help from a second angle. Stay close enough to cover your side if the opponent returns.",
+    test:"When a chase would have pulled you away, did you stay in range to help with the objective?",
+    review:"Pause when the enemy turns away. Find the nearest spot that gives you a shot toward the objective.",
+    next:"Check whether your new angle actually helped a teammate take space."
+  },
+  {
+    name:"3v3 · Time your push",
+    cue:"Check your teammates before stepping out.",
+    action:"When a teammate falls and all three enemies are still up, use cover to slow them down. Delay a risky push until help arrives, unless the objective will be lost immediately.",
+    scenario:"Both teammates are respawning in Brawl Ball. You are the last defender and the ball is still at midfield. Do you charge the carrier?",
+    answer:"Back up along the route to goal. Pressure the ball from cover and block the pass. If a shot becomes imminent, get in its path even if it costs your life.",
+    test:"On the first nonurgent fight while outnumbered, did you delay the push and stay useful?",
+    review:"Look five seconds before you moved out. Which teammate could actually shoot the same target?",
+    next:"Look for the earliest safe moment to push together when help returns."
+  },
+  {
+    name:"Ranged aim · Read the dodge",
+    cue:"Use your first shot to learn something.",
+    action:"With a ranged Brawler who fires single projectiles, find a moving enemy at midrange. Manually lead the first shot, watch the dodge, then adjust the second. Use cover between shots.",
+    scenario:"Your opponent moves right, then cuts left as you fire. Should you immediately shoot farther right?",
+    answer:"Check which way they are moving now. If they keep going left, lead them left. If they keep reversing, aim nearer the turning point. Do not fire the whole burst at your first guess.",
+    test:"In your first clear midrange duel, did you read the dodge before aiming shot two?",
+    review:"Freeze the clip between shots. Compare where your opponent moved with where you sent the second shot.",
+    next:"Try changing the delay between shots against an opponent who keeps dodging on release."
+  },
+  {
+    name:"Knockout · Keep a 3v2 lead",
+    cue:"Make the two opponents face three angles.",
+    action:"After the first elimination puts you ahead, heal if needed and hold a separate line of fire close enough to help. Move together before the gas forces you out.",
+    scenario:"You are up 3v2. One enemy ducks around a blind corner. Your teammates cannot shoot past it. Do you follow?",
+    answer:"Hold the exit and let a teammate take a second angle. Rounding the corner alone gives both enemies a clean fight against one player.",
+    test:"At your first 3v2 advantage, did you keep a teammate in range to help before committing?",
+    review:"Find where you lost sight of the teammate who could cover you.",
+    next:"Check if you moved to safe ground before the gas forced your team into one lane."
+  },
+  {
+    name:"Solo Showdown · Leave an exit",
+    cue:"Pick an exit before you start the fight.",
+    action:"Before engaging, find a route to cover inside the safe area. Watch for another player who could attack you from the side. Give up an optional fight if you would be trapped.",
+    scenario:"A weak opponent runs toward the gas. Another player controls the route back. Is the cube worth chasing?",
+    answer:"Stay on the safe side. Keep the retreating player in sight while you move toward cover. The second player can punish you on the way back.",
+    test:"At your first optional fight, did you keep a safe exit or skip the fight when trapped?",
+    review:"Pause at the start of the fight. Trace a route that avoids both the gas and the nearest other player.",
+    next:"Check whether you kept the exit open after using your movement ability."
+  }
+];
+const el=id=>document.getElementById(id);
+const key="brawlPracticeV1", options=["Did it","Missed","No chance"];
+const fresh=()=>({games:Array(5).fill(""),context:"",note:""});
+let state={index:0,sets:drills.map(fresh)};
+try {
+  const prior=JSON.parse(localStorage.getItem(key));
+  if(prior && drills[prior.index] && prior.sets.length===drills.length && prior.sets.every(s=>Array.isArray(s.games)&&s.games.length===5))state=prior;
+}catch{}
+const active=()=>state.sets[state.index];
+drills.forEach((d,i)=>el("drill").add(new Option(d.name,i)));
+for(let i=0;i<5;i++){
+  const row=document.createElement("div");
+  row.className="row";row.textContent=String(i+1);
+  for(const choice of options){
+    const b=document.createElement("button");
+    b.dataset.choice=choice;b.textContent=choice;
+    b.setAttribute("aria-label","Game "+(i+1)+", "+choice);
+    b.onclick=()=>{const g=active().games;g[i]=g[i]===choice?"":choice;update()};
+    row.append(b);
+  }
+  el("rounds").append(row);
+}
+function update(){
+  const d=drills[state.index],s=active(),g=s.games;
+  const n=g.filter(Boolean).length,yes=g.filter(x=>x===options[0]).length;
+  const tries=yes+g.filter(x=>x===options[1]).length;
+  [...el("rounds").children].forEach((row,i)=>[...row.children].forEach(b=>b.setAttribute("aria-pressed",String(g[i]===b.dataset.choice))));
+  el("score").textContent=n+" / 5 logged";
+  const count=yes+" of "+tries+" chances taken";
+  let tip=tries?count+". ":"";
+  if(n===5)tip+=tries<2?"Few chances came up. Pick a more common situation or repeat the drill.":yes<tries?d.review:d.next;
+  else if(tries>yes)tip+=d.review;
+  el("tip").textContent=tip;
+  el("report").value=[d.name,s.context.trim(),n+" games logged, "+count+".",g.map((v,i)=>(i+1)+". "+(v||"—")).join("  "),s.note.trim()].filter(Boolean).join("\n");
+  try{
+    localStorage.setItem(key,JSON.stringify(state));
+    el("status").textContent="Saved in this browser by drill. Nothing is sent automatically.";
+  }catch{el("status").textContent="Storage unavailable. Copy the summary before closing."}
+}
+function show(){
+  const d=drills[state.index];
+  el("drill").value=state.index;
+  for(const id of ["cue","action","scenario","answer"])el(id).textContent=d[id];
+  el("question").textContent=d.test;el("example").open=false;
+  for(const id of ["context","note"])el(id).value=active()[id];
+  update();
+}
+el("drill").onchange=e=>{state.index=Number(e.target.value);show()};
+for(const id of ["context","note"])el(id).oninput=e=>{active()[id]=e.target.value;update()};
+el("reset").onclick=()=>{if(confirm("Clear the five scores and notes for this drill? Copy your summary first if you want to keep it.")){state.sets[state.index]=fresh();show()}};
+el("copy").onclick=async()=>{
+  try{await navigator.clipboard.writeText(el("report").value);el("status").textContent="Copied. Paste the summary in chat with your clip."}
+  catch{el("report").focus();el("report").select();el("status").textContent="Summary selected. Use Copy to save it."}
+};
+show();
+</script>
+</html>
