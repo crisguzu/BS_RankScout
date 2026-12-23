@@ -341,6 +341,10 @@ test("a live set updates the site and files, deduplicates and resumes after a re
     const page=fs.readFileSync(path.join(a.root,name),"utf8")
     assert.match(page,/"total":3/)
     assert.match(page,/"enemies":5100/)
+    assert.match(page,/<title>[^<]*RankScout/)
+    assert.match(page,/src="\.\.\/web\/brand\/scout-logo\.png"/)
+    assert.match(page,/href="\.\.\/web\/brand\/scout-icon-180\.png"/)
+    assert.doesNotMatch(page,/"\/brand\//)
     assert.doesNotMatch(page,/"tag":"#A"/)
   }
   a.cache=a.store.read("history.json")
@@ -540,6 +544,17 @@ test("public artwork uses private access controls and offline pages use local pa
   assert.equal(read("/art/58000013.png","owner").headers["Content-Type"],"image/png")
   assert.equal(read("/art/58000013.png","other").status,403)
   assert.equal(read("/ranked.webp/../site.js","owner").status,404)
+  for(const [name,w,h] of [["logo",768,199],["icon-64",64,64],["icon-180",180,180],["icon-512",512,512]]){
+    const file="/brand/scout-"+name+".png",asset=read(file,"owner")
+    assert.equal(read(file,"other").status,403)
+    assert.equal(asset.headers["Content-Type"],"image/png")
+    assert.match(asset.headers["Cache-Control"],/^private/)
+    assert.ok(require("./sync-assets").valid(asset.body))
+    assert.equal(asset.body.readUInt32BE(16),w)
+    assert.equal(asset.body.readUInt32BE(20),h)
+  }
+  assert.equal(read("/brand/../site.js","owner").status,404)
+  assert.equal(read("/ranked-local/player-tag.txt","owner").status,404)
   assert.equal(read(url,"other").status,403)
   assert.equal(read("/art/15000010.png.txt","owner").status,404)
   assert.equal(image.status,200);assert.equal(image.headers["Content-Type"],"image/png")

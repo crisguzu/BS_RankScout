@@ -8,6 +8,10 @@ const bin='/Applications/Tailscale.app/Contents/MacOS/Tailscale'
 const assets=new Map([["/maps.js",["maps.js","text/javascript"]],["/draft.js",["draft.js","text/javascript"]],["/",["index.html","text/html"]],["/app.js",["app.js","text/javascript"]],["/style.css",["style.css","text/css"]]])
 for(const name of ["art.js","catalog.js","evidence.js","lineup.js","loadouts.js","board.js"])assets.set("/"+name,[name,"text/javascript"])
 assets.set("/ranked.webp",["ranked.webp","image/webp"])
+for(const name of ["scout-logo","scout-icon-64","scout-icon-180","scout-icon-512"]){
+  const file="brand/"+name+".png"
+  assets.set("/"+file,[file,"image/png"])
+}
 function identity(t,config){
   const owner=t.User?.[String(t.Self?.UserID)]?.LoginName
   const dns=t.Self?.DNSName?.replace(/\.$/,"")
@@ -62,9 +66,9 @@ function handler(cache,state,remote){
       // Keep cached symbols separate from the full badges. Only the matched
       // numeric PNG path is ever passed to the filesystem.
       const png=/^\/(art\/(?:15|16|23|48|58|62)\d{6}\.png)(?:\?v=2)?$/.exec(req.url)
-      const image=png||req.url==="/ranked.webp"
       const route=png?[png[1],"image/png"]:assets.get(req.url)
       if(!route){res.writeHead(404);return res.end()}
+      const image=route[1].startsWith("image/")
       const file=path.join(__dirname,"web",route[0])
       if(!fs.lstatSync(file,{throwIfNoEntry:false})?.isFile()||
          (image&&!fs.lstatSync(path.dirname(file)).isDirectory())){res.writeHead(404);return res.end()}

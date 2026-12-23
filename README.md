@@ -1,4 +1,10 @@
-# Ranked Room on the Mac mini
+# RankScout
+
+![Brawl Stars RankScout](web/brand/scout-logo.png)
+
+A personal Brawl Stars Ranked dashboard for macOS. Save recent battles, review games and compare picks as the draft unfolds. Public game data and artwork are bundled so the draft also works offline.
+
+The logo and icons in `web/brand/` are transparent PNGs sized for the header, browser tabs and phone shortcuts. Keep this directory beside the offline pages in the original project layout.
 
 [Live session](http://127.0.0.1:8768/#session) · [Live draft](http://127.0.0.1:8768/#draft) · [My Brawlers](http://127.0.0.1:8768/#brawlers) · [My stats](http://127.0.0.1:8768/#mains) · [Latest saved review](ranked-local/Review.html)
 
@@ -16,7 +22,7 @@ The login job runs while the Mac is signed in and restarts automatically after a
 
 ## Coaching between sets
 
-- **Session** shows your synced rank, progress to the next tier, season peak and all-time peak. The background and [Brawlify badge](https://github.com/Brawlify/CDN/tree/master/ranked) follow the current tier. The [BrawlAPI rank table](https://api.brawlapi.com/v2/raw/csv_logic/ranked_ranks) supplies the thresholds. The [Ranked logo](https://static.wikia.nocookie.net/brawlstars/images/4/40/Ranked.png/revision/latest/scale-to-width-down/90?cb=20261108214713) is stored locally. The opening goals and comeback count cover your latest ten decided sets. Aim for five opening wins and at most two 0–2 losses. Tap an opening result to review the whole set. Partial sets stay out of the goal. The Elo change compares profile observations from the same season. Several matches can fall between observations. If the latest ban repeats in most recent sets, the page also shows how often you used it and how often the rivals duplicated it.
+- **Session** shows your synced rank, progress to the next tier, season peak and all-time peak. The background and [Brawlify badge](https://github.com/Brawlify/CDN/tree/master/ranked) follow the current tier. The [BrawlAPI rank table](https://api.brawlapi.com/v2/raw/csv_logic/ranked_ranks) supplies the thresholds. The opening goals and comeback count cover your latest ten decided sets. Aim for five opening wins and at most two 0–2 losses. Tap an opening result to review the whole set. Partial sets stay out of the goal. The Elo change compares profile observations from the same season. Several matches can fall between observations. If the latest ban repeats in most recent sets, the page also shows how often you used it and how often the rivals duplicated it.
 - **Review** opens the latest set. Choose any recorded set from the menu. Start with **Next time**, compare the actual pick with a legal alternative and check both teams’ objective stats. **Try this lineup** puts you last in a separate practice board with the known bans and other five picks filled in. The original order and your unlocks at that time are unknown. Use the current roster as a guide. The personal history used in this comparison ends before that set. Public map and matchup samples may include later games.
 - **All six players** in Review shows kills and deaths for that set, sampled Elo and peaks, lifetime 3v3 wins, peak trophies on the chosen Brawler and earlier visible Ranked wins, losses and draws. Check which rivals actually scored or held the objective. Trophy counts and short recent records alone cannot establish skill.
 - **Brawlers** starts with your most played picks across the latest 80 sets. Tap your game record for My stats, the portrait for upgrades, or the best public map for Draft. Each best map needs at least 1,000 public sets. Choose a map to see your results there and compare public win rates, pick rates and sample sizes. **Best picks** uses the same opening Power 11 ranking as Draft, before bans and picks. Filter to **Played** or **Power 11**, search by name or role, or sort by trophies or name.
